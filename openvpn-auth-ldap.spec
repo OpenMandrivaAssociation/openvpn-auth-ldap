@@ -25,7 +25,7 @@ Buildrequires:	doxygen
 BuildRequires:	gcc-objc
 BuildRequires:	objc-devel
 BuildRequires:	re2c
-Buildrequires:	openldap-devel
+BuildRequires:	pkgconfig(ldap)
 BuildRequires:	pkgconfig(check)
 Requires:	openvpn >= 2.0
 
