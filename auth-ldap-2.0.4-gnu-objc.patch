@@ -1,10 +1,11 @@
 The GNU runtime probe does not compile: __GNU_LIBOBJC_ is missing a
 trailing underscore, and the fallback calls objc_lookup_class, which
-current libobjc only declares in runtime-deprecated.h.
+current libobjc only declares in runtime-deprecated.h. The remaining
+probe calls puts() with no declaration, and clang rejects that.
 
 --- a/aclocal.m4
 +++ b/aclocal.m4
-@@ -157,20 +157,10 @@
+@@ -157,20 +157,11 @@
  			AC_LINK_IFELSE([
  					AC_LANG_PROGRAM([
  							#include <objc/objc.h>
@@ -13,6 +14,7 @@ current libobjc only declares in runtime-deprecated.h.
 -							#else
 -							#include <objc/objc-api.h>
 -							#endif
++							#include <stdio.h>
  						], [
 -							#ifdef __GNU_LIBOBJC_
  							Class class = objc_lookUpClass("Object");
