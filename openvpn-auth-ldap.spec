@@ -14,6 +14,8 @@ Patch0:		auth-ldap-2.0.3-tools-CFLAGS.patch
 # 2.0.4's GNU runtime probe is syntactically broken and calls objc_lookup_class,
 # which current libobjc does not declare. Use the modern runtime API instead.
 Patch1:		auth-ldap-2.0.4-gnu-objc.patch
+# clang rejects -export-dynamic, so the runtime probe never links.
+Patch2:		auth-ldap-2.0.4-export-dynamic.patch
 # This is a plugin not linked against a lib, so hardcode the requirement
 # since we require the parent configuration and plugin directories
 BuildRequires:	autoconf
@@ -44,9 +46,8 @@ sed -i 's|^plugin .*|plugin %{_libdir}/openvpn/plugins/openvpn-auth-ldap.so "/et
 install -p -m 0644 %{SOURCE1} .
 
 %build
-# Fix undefined objc_msgSend reference (nope, the with-objc-runtime is enough)
-#export OBJCFLAGS=-fobjc-abi-version=2
-export CC=gcc
+# .m sources are compiled with $(CC). gcc has no Objective-C frontend
+# here, so leave CC as /usr/bin/cc (clang). The configure probe uses OBJC.
 export OBJC=clang
 # Tag archive ships configure.ac but not configure. %%config_update will not
 # regenerate it: there is no Makefile.am, and rebuild is disabled.

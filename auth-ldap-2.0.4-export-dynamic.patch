@@ -1,0 +1,15 @@
+clang rejects -export-dynamic. gcc rewrites that flag for the linker, so the
+Objective-C runtime probe never reaches the compiler. Keep the flags
+already in LDFLAGS and pass the export flag in a form both compilers accept.
+
+--- a/platform.m4
++++ b/platform.m4
+@@ -97,7 +97,7 @@
+ 	    PLUGIN_LD="${CC} -shared"
+ 	    PLUGIN_LD_FLAGS=""
+ 	    PLUGIN_SUFFIX=".so"
+-	    LDFLAGS="-export-dynamic"
++	    LDFLAGS="${LDFLAGS} -Wl,--export-dynamic"
+ 	    ;;
+     esac
+ 
