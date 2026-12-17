@@ -3,17 +3,17 @@
 
 Summary:	OpenVPN plugin for LDAP authentication
 Name:		openvpn-auth-ldap
-Version:	2.0.3
-Release:	12
+Version:	2.0.4
+Release:	1
 License:	BSD
 Group:		Networking/Other
 Url:		https://github.com/threerings/openvpn-auth-ldap
-Source0:	http://openvpn-auth-ldap.googlecode.com/files/auth-ldap-%{version}.tar.gz
+Source0:	https://github.com/threerings/openvpn-auth-ldap/archive/refs/tags/auth-ldap-%{version}.tar.gz#/openvpn-auth-ldap-%{version}.tar.gz
 Source1:	openvpn-plugin.h
-Patch0:		auth-ldap-2.0.3-top_builddir.patch
-Patch1:		auth-ldap-2.0.3-README.patch
-Patch2:		auth-ldap-2.0.3-tools-CFLAGS.patch
-Patch3:		auth-ldap-2.0.3-objc-include.patch
+Patch0:		auth-ldap-2.0.3-tools-CFLAGS.patch
+# 2.0.4's GNU runtime probe is syntactically broken and calls objc_lookup_class,
+# which current libobjc does not declare. Use the modern runtime API instead.
+Patch1:		auth-ldap-2.0.4-gnu-objc.patch
 # This is a plugin not linked against a lib, so hardcode the requirement
 # since we require the parent configuration and plugin directories
 BuildRequires:	autoconf
@@ -34,10 +34,10 @@ The OpenVPN Auth-LDAP Plugin implements username/password authentication via
 LDAP for OpenVPN 2.x.
 
 %prep
-%setup -qn auth-ldap-%{version}
+%setup -qn openvpn-auth-ldap-auth-ldap-%{version}
 %autopatch -p1
-# Fix plugin from the instructions in the included README
-sed -i 's|^plugin .*| plugin %{_libdir}/openvpn/plugin/lib/openvpn-auth-ldap.so "/etc/openvpn/auth/ldap.conf"|g' README
+# Fix plugin path in the included instructions
+sed -i 's|^plugin .*|plugin %{_libdir}/openvpn/plugins/openvpn-auth-ldap.so "/etc/openvpn/auth/ldap.conf"|g' README.md
 # Install the one required OpenVPN plugin header
 install -p -m 0644 %{SOURCE1} .
 
@@ -45,6 +45,10 @@ install -p -m 0644 %{SOURCE1} .
 # Fix undefined objc_msgSend reference (nope, the with-objc-runtime is enough)
 #export OBJCFLAGS=-fobjc-abi-version=2
 export CC=gcc
+# Tag archive ships configure.ac but not configure. %config_update will not
+# regenerate it: there is no Makefile.am, and rebuild is disabled.
+autoconf
+autoheader
 %configure \
 	--with-objc-runtime=GNU \
 	--libdir=%{_libdir}/openvpn/plugins \
@@ -60,7 +64,7 @@ install -D -p -m 0600 auth-ldap.conf \
 	%{buildroot}%{_sysconfdir}/openvpn/auth/ldap.conf
 
 %files
-%doc LICENSE README auth-ldap.conf
+%doc LICENSE README.md auth-ldap.conf
 %dir %{_sysconfdir}/openvpn/auth/
 %config(noreplace) %{_sysconfdir}/openvpn/auth/ldap.conf
 %{_libdir}/openvpn/plugins/openvpn-auth-ldap.so
