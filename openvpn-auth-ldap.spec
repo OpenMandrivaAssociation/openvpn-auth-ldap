@@ -45,7 +45,7 @@ install -p -m 0644 %{SOURCE1} .
 # Fix undefined objc_msgSend reference (nope, the with-objc-runtime is enough)
 #export OBJCFLAGS=-fobjc-abi-version=2
 export CC=gcc
-# Tag archive ships configure.ac but not configure. %config_update will not
+# Tag archive ships configure.ac but not configure. %%config_update will not
 # regenerate it: there is no Makefile.am, and rebuild is disabled.
 autoconf
 autoheader
