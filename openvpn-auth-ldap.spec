@@ -22,8 +22,9 @@ BuildRequires:	libtool-base
 BuildRequires:	slibtool
 BuildRequires:	make
 Buildrequires:	doxygen
-BuildRequires:	gcc-objc
-BuildRequires:	objc-devel
+# clang does not search gcc-objc's private header directory. The plugin
+# uses the GNUstep runtime, whose headers come with pkgconfig(libobjc).
+BuildRequires:	pkgconfig(libobjc)
 BuildRequires:	re2c
 BuildRequires:	pkgconfig(ldap)
 BuildRequires:	pkgconfig(openssl)
@@ -46,6 +47,7 @@ install -p -m 0644 %{SOURCE1} .
 # Fix undefined objc_msgSend reference (nope, the with-objc-runtime is enough)
 #export OBJCFLAGS=-fobjc-abi-version=2
 export CC=gcc
+export OBJC=clang
 # Tag archive ships configure.ac but not configure. %%config_update will not
 # regenerate it: there is no Makefile.am, and rebuild is disabled.
 autoconf
