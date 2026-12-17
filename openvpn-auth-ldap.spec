@@ -26,6 +26,7 @@ BuildRequires:	gcc-objc
 BuildRequires:	objc-devel
 BuildRequires:	re2c
 BuildRequires:	pkgconfig(ldap)
+BuildRequires:	pkgconfig(openssl)
 BuildRequires:	pkgconfig(check)
 Requires:	openvpn >= 2.0
 
